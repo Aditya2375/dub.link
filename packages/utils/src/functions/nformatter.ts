@@ -29,13 +29,19 @@ export function nFormatter(
     { value: 1e15, symbol: "P" },
     { value: 1e18, symbol: "E" },
   ];
-  var item = lookup
-    .slice()
-    .reverse()
-    .find(function (item) {
-      return num >= item.value;
-    });
-  return item
-    ? (num / item.value).toFixed(opts.digits).replace(rx, "$1") + item.symbol
-    : "0";
+  let index = lookup.length - 1;
+  while (num < lookup[index].value) {
+    index--;
+  }
+
+  let item = lookup[index];
+  let scaled = (num / item.value).toFixed(opts.digits);
+
+  // rounding can push the value to 1000 (e.g. 999999 -> "1000K"), so move up a unit
+  if (Number(scaled) >= 1000 && index < lookup.length - 1) {
+    item = lookup[index + 1];
+    scaled = (num / item.value).toFixed(opts.digits);
+  }
+
+  return scaled.replace(rx, "$1") + item.symbol;
 }
